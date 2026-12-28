@@ -77,8 +77,16 @@
                     <tr>
                         <td>@investment.Symbol</td>
                         <td>@investment.Shares</td>
-                        <td>@investment.Price.ToString("C", CultureInfo.GetCultureInfo("en-US"))</td>
-                        <td>@investment.MarketValue.ToString("C", CultureInfo.GetCultureInfo("en-US"))</td>
+                        <td>
+                            @(investment.Price.HasValue
+                                ? investment.Price.Value.ToString("C", CultureInfo.GetCultureInfo("en-US"))
+                                : "Unavailable")
+                        </td>
+                        <td>
+                            @(investment.MarketValue.HasValue
+                                ? investment.MarketValue.Value.ToString("C", CultureInfo.GetCultureInfo("en-US"))
+                                : "Unavailable")
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -86,7 +94,11 @@
             <tfoot>
                 <tr>
                     <td colspan="3">Total Portfolio Value</td>
-                    <td>@Model.TotalPortfolioValue.ToString("C", CultureInfo.GetCultureInfo("en-US"))</td>
+                    <td>
+                        @(Model.TotalPortfolioValue.HasValue
+                            ? Model.TotalPortfolioValue.Value.ToString("C", CultureInfo.GetCultureInfo("en-US"))
+                            : "Unavailable")
+                    </td>
                 </tr>
             </tfoot>
         </table>
