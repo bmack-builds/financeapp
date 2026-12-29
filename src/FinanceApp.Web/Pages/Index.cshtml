@@ -8,6 +8,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
     <title>FinanceApp Portfolio</title>
 
     <style>
@@ -61,47 +64,102 @@
 
         <p>FinanceApp running on ASP.NET Core Razor Pages</p>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Symbol</th>
-                    <th>Shares</th>
-                    <th>Price</th>
-                    <th>Market Value</th>
-                </tr>
-            </thead>
+        <div class="mb-4">
 
-            <tbody>
-                @foreach (var investment in Model.Investments)
-                {
+            <div class="d-flex flex-wrap align-items-center gap-3">
+
+                <!-- Download CSV Template -->
+                <a href="/templates/portfolio-template.csv"
+                   download="portfolio-template.csv"
+                   class="btn btn-outline-primary">
+                    Download CSV Template
+                </a>
+
+                <!-- Vertical Divider -->
+                <div style="width: 2px; height: 40px; background-color: #6c757d; flex-shrink: 0;"></div>
+
+                <!-- Upload Portfolio CSV -->
+                <form method="post"
+                      enctype="multipart/form-data"
+                      asp-page-handler="Upload"
+                      class="d-flex flex-wrap align-items-center gap-2">
+
+                    @Html.AntiForgeryToken()
+                    
+                    <input type="file"
+                           name="portfolioFile"
+                           accept=".csv,text/csv"
+                           class="form-control"
+                           required />
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Upload Portfolio CSV
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- Display CSV validation errors -->
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger" role="alert">
+                <div asp-validation-summary="All"></div>
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table>
+                <thead>
                     <tr>
-                        <td>@investment.Symbol</td>
-                        <td>@investment.Shares</td>
+                        <th>Symbol</th>
+                        <th>Shares</th>
+                        <th>Price</th>
+                        <th>Market Value</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var investment in Model.Investments)
+                    {
+                        <tr>
+                            <td>@investment.Symbol</td>
+                            <td>@investment.Shares</td>
+                            <td>
+                                @(investment.Price.HasValue
+                                    ? investment.Price.Value.ToString(
+                                        "C",
+                                        CultureInfo.GetCultureInfo("en-US"))
+                                    : "Unavailable")
+                            </td>
+                            <td>
+                                @(investment.MarketValue.HasValue
+                                    ? investment.MarketValue.Value.ToString(
+                                        "C",
+                                        CultureInfo.GetCultureInfo("en-US"))
+                                    : "Unavailable")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <td colspan="3">Total Portfolio Value</td>
                         <td>
-                            @(investment.Price.HasValue
-                                ? investment.Price.Value.ToString("C", CultureInfo.GetCultureInfo("en-US"))
-                                : "Unavailable")
-                        </td>
-                        <td>
-                            @(investment.MarketValue.HasValue
-                                ? investment.MarketValue.Value.ToString("C", CultureInfo.GetCultureInfo("en-US"))
+                            @(Model.TotalPortfolioValue.HasValue
+                                ? Model.TotalPortfolioValue.Value.ToString(
+                                    "C",
+                                    CultureInfo.GetCultureInfo("en-US"))
                                 : "Unavailable")
                         </td>
                     </tr>
-                }
-            </tbody>
-
-            <tfoot>
-                <tr>
-                    <td colspan="3">Total Portfolio Value</td>
-                    <td>
-                        @(Model.TotalPortfolioValue.HasValue
-                            ? Model.TotalPortfolioValue.Value.ToString("C", CultureInfo.GetCultureInfo("en-US"))
-                            : "Unavailable")
-                    </td>
-                </tr>
-            </tfoot>
-        </table>
+                </tfoot>
+            </table>
+        </div>
 
     </div>
 </body>

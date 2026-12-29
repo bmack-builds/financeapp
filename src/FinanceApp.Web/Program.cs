@@ -16,7 +16,7 @@ builder.Services.AddHttpClient<IStockPriceService, FinnhubStockPriceService>(
 
 var app = builder.Build(); // Build the application
 
-
+app.UseStaticFiles(); // This enables ASP.NET Core to serve files from wwwroot
 app.MapRazorPages(); // Map Razor Pages to HTTP endpoints
 
 app.MapGet("/api/portfolio", async (

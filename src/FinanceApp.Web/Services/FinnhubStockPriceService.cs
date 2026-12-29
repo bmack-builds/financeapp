@@ -28,16 +28,31 @@ public sealed class FinnhubStockPriceService : IStockPriceService
         string symbol,
         CancellationToken cancellationToken = default)
     {
+        if (string.IsNullOrWhiteSpace(symbol))
+            return null;
+
         symbol = symbol.Trim().ToUpperInvariant();
 
         if (string.IsNullOrWhiteSpace(symbol))
             return null;
 
-        var cacheKey = $"stock-price:{symbol}";
+        var cacheKey = $"stock-price:{symbol}"; // This creates a unique cache key for each stock:
 
-        if (_cache.TryGetValue(cacheKey, out decimal cachedPrice))
+        if (_cache.TryGetValue(cacheKey, out decimal cachedPrice)) // This is called a cache lookup. If MSFT is already cached, the method immediately returns its price. No HTTP request is sent to Finnhub.
+        {
+            _logger.LogInformation(
+                "Cache HIT for {Symbol}: {Price}",
+                symbol,
+                cachedPrice);
+
             return cachedPrice;
+        }
 
+        _logger.LogInformation(
+            "Cache MISS for {Symbol}. Requesting price from Finnhub.",
+            symbol);
+
+        // If the symbol isn't cached, execution continues to the Finnhub API request below...
         var apiKey = _configuration["Finnhub:ApiKey"];
 
         if (string.IsNullOrWhiteSpace(apiKey))
@@ -72,7 +87,7 @@ public sealed class FinnhubStockPriceService : IStockPriceService
             _cache.Set(
                 cacheKey,
                 quote.CurrentPrice,
-                TimeSpan.FromSeconds(60));
+                TimeSpan.FromSeconds(60)); // This stores the price for 60 seconds.
 
             return quote.CurrentPrice;
         }
