@@ -1,10 +1,11 @@
 using FinanceApp.Web.Pages;
 using FinanceApp.Web.Services;
 
+// Create the application builder
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddRazorPages();
-builder.Services.AddMemoryCache();
+builder.Services.AddRazorPages(); // Register Razor Pages services
+builder.Services.AddMemoryCache(); // Registers an in-memory caching service
 
 builder.Services.AddHttpClient<IStockPriceService, FinnhubStockPriceService>(
     client =>
@@ -13,9 +14,10 @@ builder.Services.AddHttpClient<IStockPriceService, FinnhubStockPriceService>(
         client.Timeout = TimeSpan.FromSeconds(10);
     });
 
-var app = builder.Build();
+var app = builder.Build(); // Build the application
 
-app.MapRazorPages();
+
+app.MapRazorPages(); // Map Razor Pages to HTTP endpoints
 
 app.MapGet("/api/portfolio", async (
     IStockPriceService priceService,
@@ -43,4 +45,4 @@ app.MapGet("/api/portfolio", async (
     return Results.Ok(results);
 });
 
-app.Run();
+app.Run(); // Start the application

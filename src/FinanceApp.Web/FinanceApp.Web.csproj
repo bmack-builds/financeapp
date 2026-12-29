@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>6e1c174a-d433-4b8e-9bff-c125acc9673b</UserSecretsId>
+    <UserSecretsId>6e1c174a-d433-4b8e-9bff-c125acc9673b</UserSecretsId> <!-- The UserSecretsId is not your API key. It's an identifier that .NET uses to locate your application's secrets. -->
   </PropertyGroup>
 
 </Project>
